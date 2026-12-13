@@ -7,8 +7,8 @@ import warnings
 
 # --- Configuration ---
 DATA_PATH = "data/telco_churn.csv"
-N_ESTIMATORS = 100
-MAX_DEPTH = 10
+N_ESTIMATORS = 200
+MAX_DEPTH = 15
 EXPERIMENT_NAME = "Churn_Prediction_Basic"
 
 # --- Setup Logging ---
