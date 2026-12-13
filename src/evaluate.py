@@ -19,7 +19,11 @@ def get_latest_run_id():
     try:
         # Insert your code here
         # Search for the latest run in the experiment
-       
+        last_run = mlflow.search_runs(
+        experiment_names=[EXPERIMENT_NAME],
+        filter_string="attributes.run_name = 'Model_Training' and status = 'FINISHED'",
+        order_by=["start_time DESC"],
+        max_results=1)
         if not last_run.empty:
             return last_run.iloc[0].run_id
     except Exception:
@@ -29,6 +33,8 @@ def get_latest_run_id():
 def evaluate():
     # Determine Model URI
     # Priority: Env Var > Latest Run > Placeholder
+    mlflow.set_experiment(EXPERIMENT_NAME)
+
     env_uri = os.getenv("MLFLOW_MODEL_URI_OVERRIDE")
     if env_uri:
         model_uri = env_uri
@@ -36,7 +42,13 @@ def evaluate():
         latest_run_id = get_latest_run_id()
         if latest_run_id:
             print(f"Auto-detected latest run: {latest_run_id}")
-            model_uri = f"runs:/{latest_run_id}/model"
+            models = mlflow.search_logged_models(
+                        filter_string=f"source_run_id='{latest_run_id}'",
+                        output_format="list",
+                    )
+            print("Found models:", models)
+            if len(models)==1:
+                model_uri = models[0].model_uri
         else:
             model_uri = "runs:/<REPLACE_WITH_YOUR_RUN_ID>/model"
 
@@ -48,9 +60,18 @@ def evaluate():
     eval_data["Churn"] = y_test
     
     print(f"Evaluating model: {model_uri}")
+    with mlflow.start_run(run_name="Model_Evaluation"):
 
-    # Insert your code here
-    # Ensure we log to the same experiment as training
+        result = mlflow.evaluate(
+            model=model_uri,
+            data=eval_data,
+            targets="Churn",
+            model_type="classifier",
+            evaluators=["default"],
+        )
+        metrics_to_show = ["accuracy_score", "f1_score", "roc_auc"]
+        clean_metrics = {k: v for k, v in result.metrics.items() if k in metrics_to_show}
+        print(clean_metrics)
 
 
 if __name__ == "__main__":
