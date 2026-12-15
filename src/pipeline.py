@@ -22,22 +22,23 @@ from churn.promote import promote
 
 
 def run_pipeline():
-    print("=" * 60)
-    print("  MLOps Pipeline: Train → Evaluate → Register → Promote")
-    print("=" * 60)
+    with mlflow.start_run(run_name="Pipeline_Global"):
+      print("=" * 60)
+      print("  MLOps Pipeline: Train → Evaluate → Register → Promote")
+      print("=" * 60)
 
-    # 1. Train
-    print("\n[Step 1/4] Training Model...")
-    run_id = train()
-    print(f" Training Complete. Run ID: {run_id}")
+      # 1. Train
+      print("\n[Step 1/4] Training Model...")
+      run_id = train(nested=True)
+      print(f" Training Complete. Run ID: {run_id}")
 
-    # 2. Evaluate
-    print("\n[Step 2/4] Evaluating Model...")
-    evaluate(model_uri=f"runs:/{run_id}/model")
-    print(" Evaluation Complete.")
+      # 2. Evaluate
+      print("\n[Step 2/4] Evaluating Model...")
+      evaluate(model_uri=f"runs:/{run_id}/model", nested=True)
+      print(" Evaluation Complete.")
 
-    # Insert your code here
-    # 3. Register
+      # Insert your code here
+      # 3. Register
     print("\n[Step 3/4] Registering Model...")
     register(run_id=run_id)
     print(" Registration Complete.")

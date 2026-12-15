@@ -48,21 +48,33 @@ def register(run_id=None):
         model_uri = f"runs:/{run_id}/model"
 
     # Insert your code here
-
+    client = MlflowClient()
     # Check if model already exists, if not create it
     try:
         # Insert your code here
+        client.get_registered_model(MODEL_NAME)
     except Exception:
         print(f"Creating registered model '{MODEL_NAME}'...")
         # Insert your code here
+        client.create_registered_model(MODEL_NAME)
     
-    print(f"Model registered. Version: {model_details.version}")
     # 2. Transition to Staging
     # Insert your code here
-    
+    model_details = client.create_model_version(
+                                                name=MODEL_NAME,
+                                                source=model_uri,
+                                                run_id=run_id
+                                            )
+    print(f"Model registered. Version: {model_details.version}")
+
     print(f"Transitioning version {model_details.version} to Staging...")
     # Insert your code here
     
+    client.transition_model_version_stage(
+        name=MODEL_NAME,
+        version=model_details.version,
+        stage="Staging"
+    )
     print("Transition complete.")
 
 if __name__ == "__main__":

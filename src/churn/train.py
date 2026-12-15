@@ -22,7 +22,7 @@ logging.getLogger("alembic").setLevel(logging.ERROR)
 warnings.filterwarnings("ignore", category=UserWarning, module="mlflow")
 warnings.filterwarnings("ignore", category=FutureWarning, module="mlflow")
 
-def train():
+def train(nested = False):
     # 1. Load Data
     print("Loading data...")
     X_train, X_test, y_train, y_test = get_train_test_split_data(DATA_PATH)
@@ -35,7 +35,7 @@ def train():
     # This captures params, metrics, model artifacts, and system metrics automatically
     mlflow.sklearn.autolog(log_input_examples=True, log_model_signatures=True, silent=True)
 
-    with mlflow.start_run(run_name="Model_Training"):
+    with mlflow.start_run(run_name="Model_Training",nested = nested):
         print("Starting training run...")
         
         # 3. Model Training

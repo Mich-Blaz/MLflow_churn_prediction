@@ -30,7 +30,7 @@ def get_latest_run_id():
         pass
     return None
 
-def evaluate(model_uri=None):
+def evaluate(model_uri=None,nested = False):
     # 1. Determine Model URI
     # Priority: Function Arg > Env Var > Latest Run
     if not model_uri:
@@ -61,7 +61,7 @@ def evaluate(model_uri=None):
     # Ensure we log to the same experiment as training
     mlflow.set_experiment(EXPERIMENT_NAME)
     
-    with mlflow.start_run(run_name="Model_Evaluation"):
+    with mlflow.start_run(run_name="Model_Evaluation",nested = nested):
         result = mlflow.evaluate(
             model=model_uri,
             data=eval_data,
